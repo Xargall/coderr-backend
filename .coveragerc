@@ -12,4 +12,3 @@ omit =
 [report]
 exclude_lines =
     pragma: no cover
-    def __str__
