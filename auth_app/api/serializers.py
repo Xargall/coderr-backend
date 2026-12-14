@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.contrib.auth import authenticate
 
 from auth_app.models import User
 
@@ -27,3 +28,16 @@ class RegistrationSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop("repeated_password")
         return User.objects.create_user(**validated_data)
+    
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+        user = authenticate(
+            username=data["username"], password=data["password"]
+        )
+        if user is None:
+            raise serializers.ValidationError("Invalid credentials.")
+        data["user"] = user
+        return data
