@@ -8,9 +8,13 @@ from .serializers import RegistrationSerializer, LoginSerializer
 
 
 class RegistrationView(APIView):
+    """Register a new user and return an auth token."""
+
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Create the user and respond with token and user info."""
+
         serializer = RegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
@@ -24,9 +28,12 @@ class RegistrationView(APIView):
         return Response(data, status=status.HTTP_201_CREATED)
     
 class LoginView(APIView):
+    """Authenticate a user and return an auth token."""
+
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Validate credentials and respond with token and user info."""
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
