@@ -3,6 +3,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from auth_app.models import User
+from offers_app.models import Offer, OfferDetail
 
 
 @pytest.fixture
@@ -56,3 +57,35 @@ def offer_payload():
             detail("premium", 500),
         ],
     }
+
+
+@pytest.fixture
+def other_business_client(db):
+    user = User.objects.create_user(
+        username="biz2", password="pw12345", type="business"
+    )
+    return make_client(user)
+
+
+@pytest.fixture
+def offer(business_user):
+    offer = Offer.objects.create(
+        user=business_user,
+        title="Graphic Design Package",
+        description="A comprehensive design package",
+    )
+    for offer_type, price, days in [
+        ("basic", 100, 7),
+        ("standard", 200, 5),
+        ("premium", 500, 3),
+    ]:
+        OfferDetail.objects.create(
+            offer=offer,
+            title=f"{offer_type.capitalize()} Design",
+            revisions=2,
+            delivery_time_in_days=days,
+            price=price,
+            features=["Logo Design"],
+            offer_type=offer_type,
+        )
+    return offer

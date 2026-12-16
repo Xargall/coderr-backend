@@ -1,0 +1,45 @@
+def patch_url(offer):
+    return f"/api/offers/{offer.id}/"
+
+
+def test_owner_can_update_offer_and_detail(business_client, offer):
+    body = {
+        "title": "Updated Package",
+        "details": [{"offer_type": "basic", "price": 150}],
+    }
+    response = business_client.patch(patch_url(offer), body, format="json")
+    assert response.status_code == 200
+    assert response.data["title"] == "Updated Package"
+    basic = [d for d in response.data["details"] if d["offer_type"] == "basic"][0]
+    assert basic["price"] == 150
+
+
+def test_detail_without_offer_type_gets_400(business_client, offer):
+    body = {"details": [{"price": 150}]}
+    response = business_client.patch(patch_url(offer), body, format="json")
+    assert response.status_code == 400
+
+
+def test_unknown_offer_type_gets_400(business_client, offer):
+    body = {"details": [{"offer_type": "premium-plus"}]}
+    response = business_client.patch(patch_url(offer), body, format="json")
+    assert response.status_code == 400
+
+
+def test_anonymous_gets_401(client, offer):
+    response = client.patch(
+        patch_url(offer), {"title": "x"}, content_type="application/json"
+    )
+    assert response.status_code == 401
+
+
+def test_other_business_gets_403(other_business_client, offer):
+    response = other_business_client.patch(
+        patch_url(offer), {"title": "x"}, format="json"
+    )
+    assert response.status_code == 403
+
+
+def test_unknown_offer_gets_404(business_client):
+    response = business_client.patch("/api/offers/9999/", {"title": "x"}, format="json")
+    assert response.status_code == 404
