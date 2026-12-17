@@ -4,6 +4,7 @@ from rest_framework.test import APIClient
 
 from auth_app.models import User
 from offers_app.models import Offer, OfferDetail
+from orders_app.models import Order
 
 
 @pytest.fixture
@@ -89,3 +90,13 @@ def offer(business_user):
             offer_type=offer_type,
         )
     return offer
+
+
+@pytest.fixture
+def offer_detail(offer):
+    return offer.details.get(offer_type="basic")
+
+
+@pytest.fixture
+def order(offer_detail, customer_user):
+    return Order.from_detail(offer_detail, customer_user)
