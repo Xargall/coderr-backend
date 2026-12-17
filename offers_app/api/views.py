@@ -18,9 +18,13 @@ from .serializers import (
 
 
 def annotated_offers():
-    return Offer.objects.annotate(
-        min_price=Min("details__price"),
-        min_delivery_time=Min("details__delivery_time_in_days"),
+    return (
+        Offer.objects.select_related("user")
+        .prefetch_related("details")
+        .annotate(
+            min_price=Min("details__price"),
+            min_delivery_time=Min("details__delivery_time_in_days"),
+        )
     )
 
 
