@@ -5,6 +5,7 @@ from rest_framework.test import APIClient
 from auth_app.models import User
 from offers_app.models import Offer, OfferDetail
 from orders_app.models import Order
+from reviews_app.models import Review
 
 
 @pytest.fixture
@@ -100,3 +101,25 @@ def offer_detail(offer):
 @pytest.fixture
 def order(offer_detail, customer_user):
     return Order.from_detail(offer_detail, customer_user)
+
+
+@pytest.fixture
+def other_customer(db):
+    return User.objects.create_user(
+        username="cust2", password="pw12345", type="customer"
+    )
+
+
+@pytest.fixture
+def other_customer_client(other_customer):
+    return make_client(other_customer)
+
+
+@pytest.fixture
+def review(customer_user, business_user):
+    return Review.objects.create(
+        reviewer=customer_user,
+        business_user=business_user,
+        rating=4,
+        description="Very professional service.",
+    )
