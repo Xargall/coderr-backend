@@ -25,3 +25,16 @@ class ProfileSerializer(serializers.ModelSerializer):
         if value and others.filter(email__iexact=value).exists():
             raise serializers.ValidationError("Email already exists.")
         return value
+
+
+class BusinessProfileListSerializer(serializers.ModelSerializer):
+    """Serialize a business profile for the public list."""
+
+    user = serializers.IntegerField(source="id", read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            "user", "username", "first_name", "last_name", "file",
+            "location", "tel", "description", "working_hours", "type",
+        ]

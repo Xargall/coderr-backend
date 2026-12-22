@@ -51,11 +51,17 @@ class OfferSerializer(serializers.ModelSerializer):
 class OfferDetailLinkSerializer(serializers.ModelSerializer):
     """Represent a detail as id and URL."""
 
-    url = serializers.SerializerMethodField()
+    url = serializers.HyperlinkedIdentityField(view_name="offer-detail")
 
     class Meta:
         model = OfferDetail
         fields = ["id", "url"]
+
+
+class OfferDetailPathSerializer(OfferDetailLinkSerializer):
+    """Represent a detail as id and relative path."""
+
+    url = serializers.SerializerMethodField()
 
     def get_url(self, obj):
         """Return the relative URL of the detail."""
@@ -88,6 +94,7 @@ class OfferReadSerializer(serializers.ModelSerializer):
 class OfferListSerializer(OfferReadSerializer):
     """Offer list entry including creator data."""
 
+    details = OfferDetailPathSerializer(many=True, read_only=True)
     user_details = serializers.SerializerMethodField()
 
     class Meta(OfferReadSerializer.Meta):

@@ -19,6 +19,9 @@ class Offer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["-updated_at"]
+
     def __str__(self):
         return self.title
 
@@ -48,6 +51,9 @@ class OfferDetail(models.Model):
     )
     features = models.JSONField(default=list)
     offer_type = models.CharField(max_length=10, choices=OFFER_TYPES)
+
+    class Meta:
+        ordering = ["id"]
 
     def __str__(self):
         return f"{self.offer.title} ({self.offer_type})"

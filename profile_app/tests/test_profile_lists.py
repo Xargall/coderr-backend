@@ -44,3 +44,30 @@ def test_customer_list_success(auth_client, users):
 @pytest.mark.parametrize("name", ["profiles-business", "profiles-customer"])
 def test_lists_unauthenticated(name):
     assert APIClient().get(reverse(name)).status_code == 401
+
+
+@pytest.mark.django_db
+def test_business_list_hides_email_and_created_at(auth_client, users):
+    response = auth_client.get(reverse("profiles-business"))
+    assert set(response.data[0]) == {
+        "user", "username", "first_name", "last_name", "file",
+        "location", "tel", "description", "working_hours", "type",
+    }
+
+
+@pytest.mark.django_db
+def test_other_profile_responses_keep_email_and_created_at(
+    auth_client, users
+):
+    detail = reverse("profile-detail", args=[users[0].id])
+    for data in (auth_client.get(detail).data,
+                 auth_client.get(reverse("profiles-customer")).data[0]):
+        assert {"email", "created_at"} <= set(data)
+
+
+@pytest.mark.django_db
+def test_business_list_text_fields_are_never_null(auth_client, users):
+    profile = auth_client.get(reverse("profiles-business")).data[0]
+    for field in ["first_name", "last_name", "location", "tel",
+                  "description", "working_hours"]:
+        assert profile[field] == ""

@@ -2,7 +2,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.generics import RetrieveUpdateAPIView, ListAPIView
 
 from auth_app.models import User
-from .serializers import ProfileSerializer
+from .serializers import (
+    BusinessProfileListSerializer,
+    ProfileSerializer,
+)
 from .permissions import IsProfileOwner
 
 
@@ -30,6 +33,7 @@ class ProfileListView(ListAPIView):
 class BusinessProfileListView(ProfileListView):
     """List all business profiles."""
 
+    serializer_class = BusinessProfileListSerializer
     user_type = "business"
 
 

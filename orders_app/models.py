@@ -37,6 +37,9 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+
     @classmethod
     def from_detail(cls, detail, customer):
         """Create an order by copying the offer detail."""

@@ -25,6 +25,7 @@ class Review(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        ordering = ["-updated_at"]
         constraints = [
             models.UniqueConstraint(
                 fields=["reviewer", "business_user"],
