@@ -19,6 +19,7 @@ class ReviewListCreateView(generics.ListCreateAPIView):
     filter_backends = [DjangoFilterBackend, OrderingFilter]
     filterset_class = ReviewFilter
     ordering_fields = ["updated_at", "rating"]
+    ordering = ["-updated_at"]
 
 
 class ReviewDetailView(generics.RetrieveUpdateDestroyAPIView):

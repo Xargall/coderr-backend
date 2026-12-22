@@ -95,3 +95,15 @@ def test_ordering_by_rating(
     descending = customer_client.get(URL, {"ordering": "-rating"}).data
     assert [item["id"] for item in ascending] == [review.id, second.id]
     assert [item["id"] for item in descending] == [second.id, review.id]
+
+
+def test_default_ordering_is_newest_update_first(
+    customer_client, review, other_customer, business_user
+):
+    second = make_second_review(other_customer, business_user)
+    Review.objects.filter(pk=second.pk).update(updated_at="2020-01-01T00:00Z")
+    response = customer_client.get(URL)
+    assert [item["id"] for item in response.data] == [review.id, second.id]
+    Review.objects.filter(pk=review.pk).update(updated_at="2019-01-01T00:00Z")
+    response = customer_client.get(URL)
+    assert [item["id"] for item in response.data] == [second.id, review.id]

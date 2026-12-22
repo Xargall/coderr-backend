@@ -175,7 +175,8 @@ Query parameters:
 
 - `offers/`: `creator_id`, `min_price`, `max_delivery_time`, `search`,
   `ordering` (`updated_at`, `min_price`), `page`, `page_size` (default 6)
-- `reviews/`: `business_user_id`, `reviewer_id`, `ordering` (`updated_at`, `rating`)
+- `reviews/`: `business_user_id`, `reviewer_id`, `ordering` (`updated_at`, `rating`,
+  default `-updated_at`)
 
 ## Things to know
 
