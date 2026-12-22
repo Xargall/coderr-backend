@@ -11,7 +11,7 @@ def test_owner_can_update(customer_client, review):
     assert response.data["description"] == "Even better"
 
 
-def test_other_customer_gets_403(other_customer_client, review):
+def test_other_customer_gets_403_on_update(other_customer_client, review):
     assert (
         other_customer_client.patch(
             url(review.id), {"rating": 1}, format="json"
@@ -20,7 +20,7 @@ def test_other_customer_gets_403(other_customer_client, review):
     )
 
 
-def test_anonymous_gets_401(client, review):
+def test_anonymous_gets_401_on_update(client, review):
     response = client.patch(
         url(review.id), {"rating": 1}, content_type="application/json"
     )
@@ -34,7 +34,7 @@ def test_invalid_rating_gets_400(customer_client, review):
     )
 
 
-def test_unknown_review_gets_404(customer_client):
+def test_unknown_review_gets_404_on_update(customer_client):
     assert (
         customer_client.patch(url(9999), {"rating": 3}, format="json").status_code
         == 404

@@ -16,7 +16,7 @@ def test_customer_can_create_review(customer_client, payload, customer_user):
     assert response.data["rating"] == 4
 
 
-def test_anonymous_gets_401(client, payload):
+def test_anonymous_gets_401_on_create(client, payload):
     assert client.post(URL, payload, content_type="application/json").status_code == 401
 
 
