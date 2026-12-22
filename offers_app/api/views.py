@@ -18,6 +18,7 @@ from .serializers import (
 
 
 def annotated_offers():
+    """Return offers with minimum price and delivery time."""
     return (
         Offer.objects.select_related("user")
         .prefetch_related("details")
@@ -29,6 +30,8 @@ def annotated_offers():
 
 
 class OffersView(generics.ListCreateAPIView):
+    """List offers or create a new one."""
+
     permission_classes = [IsAuthenticated, IsBusinessOrReadOnly]
     pagination_class = OfferPagination
     filter_backends = [
@@ -41,31 +44,40 @@ class OffersView(generics.ListCreateAPIView):
     ordering_fields = ["updated_at", "min_price"]
 
     def get_queryset(self):
+        """Return offers, most recently updated first."""
         return annotated_offers().order_by("-updated_at")
 
     def get_serializer_class(self):
+        """Choose the serializer by request method."""
         if self.request.method == "POST":
             return OfferSerializer
         return OfferListSerializer
 
     def perform_create(self, serializer):
+        """Save the offer with the current user as owner."""
         serializer.save(user=self.request.user)
 
 
 class OfferView(generics.RetrieveUpdateDestroyAPIView):
+    """Retrieve, update or delete an offer."""
+
     permission_classes = [IsAuthenticated, IsOfferOwnerOrReadOnly]
     http_method_names = ["get", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
+        """Return the annotated offers."""
         return annotated_offers()
 
     def get_serializer_class(self):
+        """Choose the serializer by request method."""
         if self.request.method == "PATCH":
             return OfferUpdateSerializer
         return OfferReadSerializer
 
 
 class OfferDetailView(generics.RetrieveAPIView):
+    """Retrieve a single pricing tier."""
+
     queryset = OfferDetail.objects.all()
     serializer_class = OfferDetailSerializer
     permission_classes = [IsAuthenticated]

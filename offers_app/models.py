@@ -3,6 +3,8 @@ from django.db import models
 
 
 class Offer(models.Model):
+    """Service offered by a business user."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="offers"
     )
@@ -17,6 +19,8 @@ class Offer(models.Model):
 
 
 class OfferDetail(models.Model):
+    """Pricing tier of an offer."""
+
     OFFER_TYPES = [("basic", "Basic"), ("standard", "Standard"), ("premium", "Premium")]
 
     offer = models.ForeignKey(Offer, on_delete=models.CASCADE, related_name="details")

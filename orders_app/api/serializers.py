@@ -4,10 +4,14 @@ from orders_app.models import Order
 
 
 class OrderCreateSerializer(serializers.Serializer):
+    """Validate the input for a new order."""
+
     offer_detail_id = serializers.IntegerField()
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    """Serialize an order, only status is writable."""
+
     class Meta:
         model = Order
         fields = [
@@ -27,6 +31,7 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = [name for name in fields if name != "status"]
 
     def validate(self, attrs):
+        """Reject any field other than status."""
         if set(self.initial_data) - {"status"}:
             raise serializers.ValidationError("Only status can be updated.")
         return attrs

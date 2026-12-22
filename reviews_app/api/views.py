@@ -10,6 +10,8 @@ from .serializers import ReviewSerializer, ReviewUpdateSerializer
 
 
 class ReviewListCreateView(generics.ListCreateAPIView):
+    """List reviews or create a new one."""
+
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
     permission_classes = [IsAuthenticated, IsCustomerOnCreate]
@@ -20,6 +22,8 @@ class ReviewListCreateView(generics.ListCreateAPIView):
 
 
 class ReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Update or delete an own review."""
+
     queryset = Review.objects.all()
     serializer_class = ReviewUpdateSerializer
     permission_classes = [IsAuthenticated, IsReviewer]

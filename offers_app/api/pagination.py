@@ -2,5 +2,7 @@ from rest_framework.pagination import PageNumberPagination
 
 
 class OfferPagination(PageNumberPagination):
+    """Paginate offers, page size adjustable by the client."""
+
     page_size = 6
     page_size_query_param = "page_size"

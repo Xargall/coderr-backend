@@ -4,6 +4,8 @@ from offers_app.models import Offer, OfferDetail
 
 
 class OfferDetailSerializer(serializers.ModelSerializer):
+    """Serialize a pricing tier."""
+
     class Meta:
         model = OfferDetail
         fields = [
@@ -18,6 +20,8 @@ class OfferDetailSerializer(serializers.ModelSerializer):
 
 
 class OfferSerializer(serializers.ModelSerializer):
+    """Create an offer with its details."""
+
     details = OfferDetailSerializer(many=True)
 
     class Meta:
@@ -25,11 +29,13 @@ class OfferSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "image", "description", "details"]
 
     def validate_details(self, value):
+        """Require exactly three details."""
         if len(value) != 3:
             raise serializers.ValidationError("An offer needs exactly 3 details.")
         return value
 
     def create(self, validated_data):
+        """Create the offer and its details."""
         details = validated_data.pop("details")
         offer = Offer.objects.create(**validated_data)
         for detail in details:
@@ -38,6 +44,8 @@ class OfferSerializer(serializers.ModelSerializer):
 
 
 class OfferDetailLinkSerializer(serializers.ModelSerializer):
+    """Represent a detail as id and URL."""
+
     url = serializers.SerializerMethodField()
 
     class Meta:
@@ -45,10 +53,13 @@ class OfferDetailLinkSerializer(serializers.ModelSerializer):
         fields = ["id", "url"]
 
     def get_url(self, obj):
+        """Return the relative URL of the detail."""
         return f"/offerdetails/{obj.id}/"
 
 
 class OfferReadSerializer(serializers.ModelSerializer):
+    """Read an offer with detail links and minimum values."""
+
     details = OfferDetailLinkSerializer(many=True, read_only=True)
     min_price = serializers.FloatField(read_only=True)
     min_delivery_time = serializers.IntegerField(read_only=True)
@@ -70,12 +81,15 @@ class OfferReadSerializer(serializers.ModelSerializer):
 
 
 class OfferListSerializer(OfferReadSerializer):
+    """Offer list entry including creator data."""
+
     user_details = serializers.SerializerMethodField()
 
     class Meta(OfferReadSerializer.Meta):
         fields = OfferReadSerializer.Meta.fields + ["user_details"]
 
     def get_user_details(self, obj):
+        """Return name and username of the creator."""
         user = obj.user
         return {
             "first_name": user.first_name,
@@ -85,6 +99,8 @@ class OfferListSerializer(OfferReadSerializer):
 
 
 class OfferUpdateSerializer(serializers.ModelSerializer):
+    """Partially update an offer and its details."""
+
     details = OfferDetailSerializer(many=True, required=False)
 
     class Meta:
@@ -92,11 +108,13 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "image", "description", "details"]
 
     def validate_details(self, value):
+        """Require an offer_type for each detail."""
         if any("offer_type" not in item for item in value):
             raise serializers.ValidationError("Each detail needs an offer_type.")
         return value
 
     def update(self, instance, validated_data):
+        """Update the offer, then each given detail."""
         details = validated_data.pop("details", [])
         instance = super().update(instance, validated_data)
         for data in details:
@@ -104,6 +122,7 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         return instance
 
     def _update_detail(self, offer, data):
+        """Update the detail matching the offer_type."""
         detail = offer.details.filter(offer_type=data["offer_type"]).first()
         if detail is None:
             raise serializers.ValidationError({"details": "Unknown offer_type."})

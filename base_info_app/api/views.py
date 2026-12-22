@@ -9,9 +9,12 @@ from reviews_app.models import Review
 
 
 class BaseInfoView(APIView):
+    """Public platform statistics."""
+
     permission_classes = [AllowAny]
 
     def get(self, request):
+        """Return review, rating, business and offer totals."""
         average = Review.objects.aggregate(average=Avg("rating"))["average"] or 0.0
         return Response(
             {

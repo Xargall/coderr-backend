@@ -37,6 +37,7 @@ REVIEWS = [
 
 
 def create_users():
+    """Create missing demo users and return them by username."""
     users = {}
     for username, user_type, first, last in USERS:
         user, created = User.objects.get_or_create(
@@ -56,6 +57,7 @@ def create_users():
 
 
 def create_details(offer, factor):
+    """Create the three tiers of an offer, prices scaled by factor."""
     for offer_type, price, days, revisions in TIERS:
         OfferDetail.objects.create(
             offer=offer,
@@ -69,6 +71,7 @@ def create_details(offer, factor):
 
 
 def create_offers(users):
+    """Create missing demo offers including their details."""
     offers = []
     for factor, (owner, title, description) in enumerate(OFFERS, start=1):
         offer, created = Offer.objects.get_or_create(
@@ -81,6 +84,7 @@ def create_offers(users):
 
 
 def create_orders(users, offers):
+    """Create demo orders with their status."""
     for customer, offer_index, status in ORDERS:
         detail = offers[offer_index].details.get(offer_type="basic")
         order = Order.from_detail(detail, users[customer])
@@ -88,6 +92,7 @@ def create_orders(users, offers):
 
 
 def create_reviews(users):
+    """Create missing demo reviews."""
     for reviewer, business, rating, text in REVIEWS:
         Review.objects.get_or_create(
             reviewer=users[reviewer],
@@ -97,9 +102,12 @@ def create_reviews(users):
 
 
 class Command(BaseCommand):
+    """Seed the database with demo data."""
+
     help = "Create demo users, offers, orders and reviews."
 
     def handle(self, *args, **options):
+        """Create all demo data, orders only if none exist."""
         users = create_users()
         offers = create_offers(users)
         if not Order.objects.exists():

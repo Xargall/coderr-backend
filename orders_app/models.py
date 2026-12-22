@@ -5,6 +5,8 @@ from offers_app.models import OfferDetail
 
 
 class Order(models.Model):
+    """Order holding a snapshot of an offer detail."""
+
     STATUSES = [
         ("in_progress", "In progress"),
         ("completed", "Completed"),
@@ -33,6 +35,7 @@ class Order(models.Model):
 
     @classmethod
     def from_detail(cls, detail, customer):
+        """Create an order by copying the offer detail."""
         return cls.objects.create(
             customer_user=customer,
             business_user=detail.offer.user,
