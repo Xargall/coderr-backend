@@ -37,26 +37,27 @@ def customer_client(customer_user):
     return make_client(customer_user)
 
 
+def detail_data(offer_type, price, days):
+    return {
+        "title": f"{offer_type.capitalize()} Design",
+        "revisions": 2,
+        "delivery_time_in_days": days,
+        "price": price,
+        "features": ["Logo Design"],
+        "offer_type": offer_type,
+    }
+
+
 @pytest.fixture
 def offer_payload():
-    def detail(offer_type, price):
-        return {
-            "title": f"{offer_type.capitalize()} Design",
-            "revisions": 2,
-            "delivery_time_in_days": 5,
-            "price": price,
-            "features": ["Logo Design"],
-            "offer_type": offer_type,
-        }
-
     return {
         "title": "Graphic Design Package",
         "image": None,
         "description": "A comprehensive design package",
         "details": [
-            detail("basic", 100),
-            detail("standard", 200),
-            detail("premium", 500),
+            detail_data("basic", 100, 5),
+            detail_data("standard", 200, 5),
+            detail_data("premium", 500, 5),
         ],
     }
 
@@ -76,20 +77,8 @@ def offer(business_user):
         title="Graphic Design Package",
         description="A comprehensive design package",
     )
-    for offer_type, price, days in [
-        ("basic", 100, 7),
-        ("standard", 200, 5),
-        ("premium", 500, 3),
-    ]:
-        OfferDetail.objects.create(
-            offer=offer,
-            title=f"{offer_type.capitalize()} Design",
-            revisions=2,
-            delivery_time_in_days=days,
-            price=price,
-            features=["Logo Design"],
-            offer_type=offer_type,
-        )
+    for tier in [("basic", 100, 7), ("standard", 200, 5), ("premium", 500, 3)]:
+        OfferDetail.objects.create(offer=offer, **detail_data(*tier))
     return offer
 
 

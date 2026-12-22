@@ -21,15 +21,17 @@ def test_failed_create_leaves_no_offer(business_client, offer_payload):
     assert not OfferDetail.objects.exists()
 
 
-def test_failed_update_changes_nothing(business_client, offer):
+@pytest.fixture
+def offer_without_premium(offer):
     offer.details.get(offer_type="premium").delete()
-    body = {
-        "title": "Changed",
-        "details": [
-            {"offer_type": "basic", "price": 150},
-            {"offer_type": "premium", "price": 600},
-        ],
-    }
+    return offer
+
+
+def test_failed_update_changes_nothing(business_client, offer_without_premium):
+    offer = offer_without_premium
+    basic = {"offer_type": "basic", "price": 150}
+    premium = {"offer_type": "premium", "price": 600}
+    body = {"title": "Changed", "details": [basic, premium]}
     url = f"/api/offers/{offer.id}/"
     response = business_client.patch(url, body, format="json")
     assert response.status_code == 400

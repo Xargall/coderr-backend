@@ -36,24 +36,22 @@ REVIEWS = [
 ]
 
 
+def create_user(username, user_type, first, last):
+    """Return the demo user, creating it if missing."""
+    defaults = {"type": user_type, "email": f"{username}@example.com",
+                "first_name": first, "last_name": last}
+    user, created = User.objects.get_or_create(
+        username=username, defaults=defaults
+    )
+    if created:
+        user.set_password(PASSWORD)
+        user.save()
+    return user
+
+
 def create_users():
     """Create missing demo users and return them by username."""
-    users = {}
-    for username, user_type, first, last in USERS:
-        user, created = User.objects.get_or_create(
-            username=username,
-            defaults={
-                "type": user_type,
-                "first_name": first,
-                "last_name": last,
-                "email": f"{username}@example.com",
-            },
-        )
-        if created:
-            user.set_password(PASSWORD)
-            user.save()
-        users[username] = user
-    return users
+    return {entry[0]: create_user(*entry) for entry in USERS}
 
 
 def create_details(offer, factor):
