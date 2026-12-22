@@ -125,7 +125,7 @@ python manage.py createsuperuser
 ```
 
 The interface is available at `http://127.0.0.1:8000/admin/`.
-The project models are not registered there yet.
+Users, offers (with their details), orders and reviews can be managed there.
 
 ## Frontend
 
@@ -190,7 +190,8 @@ Query parameters:
 - **Uploads** are stored in `media/` (not in Git). The profile picture (`file`) only accepts
   JPG, PNG, GIF and WEBP. The offer image (`image`) is not checked for its file type.
 - **`DEBUG=False`:** Django then serves neither uploads nor static files, the web server has
-  to do that. In production set `DEBUG=False` and `ALLOWED_HOSTS`.
+  to do that. Run `python manage.py collectstatic` to collect the static files (including the
+  admin styles) in `staticfiles/`. In production set `DEBUG=False` and `ALLOWED_HOSTS`.
 
 ## Tests
 
