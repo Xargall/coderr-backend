@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from offers_app.models import Offer, OfferDetail
@@ -37,6 +38,7 @@ class OfferSerializer(serializers.ModelSerializer):
             )
         return value
 
+    @transaction.atomic
     def create(self, validated_data):
         """Create the offer and its details."""
         details = validated_data.pop("details")
@@ -119,6 +121,7 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Offer types must be unique.")
         return value
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         """Update the offer, then each given detail."""
         details = validated_data.pop("details", [])
