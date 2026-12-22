@@ -31,7 +31,11 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = [name for name in fields if name != "status"]
 
     def validate(self, attrs):
-        """Reject any field other than status."""
+        """Require the status and reject any other field."""
+        if "status" not in self.initial_data:
+            raise serializers.ValidationError(
+                {"status": "This field is required."}
+            )
         if set(self.initial_data) - {"status"}:
             raise serializers.ValidationError("Only status can be updated.")
         return attrs

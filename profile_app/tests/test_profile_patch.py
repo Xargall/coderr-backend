@@ -83,3 +83,11 @@ def test_profile_patch_own_email(user):
     data = {"email": "max@mail.de"}
     response = make_client(user).patch(url, data, format="json")
     assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_profile_patch_empty_email(user):
+    url = reverse("profile-detail", args=[user.id])
+    response = make_client(user).patch(url, {"email": ""}, format="json")
+    assert response.status_code == 400
+    assert "email" in response.data

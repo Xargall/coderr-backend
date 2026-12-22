@@ -19,6 +19,13 @@ class OfferDetailSerializer(serializers.ModelSerializer):
             "offer_type",
         ]
 
+    def validate_features(self, value):
+        """Require a list of strings."""
+        is_list = isinstance(value, list)
+        if not is_list or not all(isinstance(item, str) for item in value):
+            raise serializers.ValidationError("Expected a list of strings.")
+        return value
+
 
 class OfferSerializer(serializers.ModelSerializer):
     """Create an offer with its details."""

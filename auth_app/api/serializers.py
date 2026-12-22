@@ -14,7 +14,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         fields = ["username", "email", "password", "repeated_password", "type"]
         extra_kwargs = {
             "password": {"write_only": True},
-            "email": {"required": True},
+            "email": {"required": True, "allow_blank": False},
         }
 
     def validate_email(self, value):

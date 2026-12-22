@@ -17,12 +17,15 @@ class ProfileSerializer(serializers.ModelSerializer):
             "type", "email", "created_at",
         ]
         read_only_fields = ["username", "type", "created_at"]
-        extra_kwargs = {"file": {"validators": [validate_image]}}
+        extra_kwargs = {
+            "file": {"validators": [validate_image]},
+            "email": {"allow_blank": False},
+        }
 
     def validate_email(self, value):
         """Ensure no other user has this email."""
         others = User.objects.exclude(pk=self.instance.pk)
-        if value and others.filter(email__iexact=value).exists():
+        if others.filter(email__iexact=value).exists():
             raise serializers.ValidationError("Email already exists.")
         return value
 

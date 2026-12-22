@@ -51,3 +51,17 @@ def test_unknown_order_gets_404(business_client):
         url(9999), {"status": "completed"}, format="json"
     )
     assert response.status_code == 404
+
+
+def test_patch_without_status_gets_400(business_client, order):
+    response = business_client.patch(url(order.id), {}, format="json")
+    assert response.status_code == 400
+    assert "status" in str(response.data)
+
+
+def test_status_with_other_field_gets_400(business_client, order):
+    body = {"status": "completed", "price": 1}
+    response = business_client.patch(url(order.id), body, format="json")
+    assert response.status_code == 400
+    order.refresh_from_db()
+    assert order.status == "in_progress"
