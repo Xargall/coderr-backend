@@ -29,9 +29,12 @@ class OfferSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "image", "description", "details"]
 
     def validate_details(self, value):
-        """Require exactly three details."""
-        if len(value) != 3:
-            raise serializers.ValidationError("An offer needs exactly 3 details.")
+        """Require each offer type exactly once."""
+        types = sorted(item["offer_type"] for item in value)
+        if types != sorted(name for name, _ in OfferDetail.OFFER_TYPES):
+            raise serializers.ValidationError(
+                "An offer needs one basic, standard and premium detail."
+            )
         return value
 
     def create(self, validated_data):
@@ -108,9 +111,12 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "image", "description", "details"]
 
     def validate_details(self, value):
-        """Require an offer_type for each detail."""
-        if any("offer_type" not in item for item in value):
+        """Require a unique offer_type for each detail."""
+        types = [item.get("offer_type") for item in value]
+        if None in types:
             raise serializers.ValidationError("Each detail needs an offer_type.")
+        if len(types) != len(set(types)):
+            raise serializers.ValidationError("Offer types must be unique.")
         return value
 
     def update(self, instance, validated_data):

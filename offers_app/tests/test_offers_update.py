@@ -43,3 +43,22 @@ def test_other_business_gets_403(other_business_client, offer):
 def test_unknown_offer_gets_404(business_client):
     response = business_client.patch("/api/offers/9999/", {"title": "x"}, format="json")
     assert response.status_code == 404
+
+
+def test_duplicate_offer_type_gets_400(business_client, offer):
+    body = {
+        "details": [
+            {"offer_type": "basic", "price": 150},
+            {"offer_type": "basic", "price": 999},
+        ]
+    }
+    response = business_client.patch(patch_url(offer), body, format="json")
+    assert response.status_code == 400
+    assert offer.details.get(offer_type="basic").price == 100
+
+
+def test_multipart_patch_without_details(business_client, offer):
+    body = {"title": "Image only"}
+    response = business_client.patch(patch_url(offer), body, format="multipart")
+    assert response.status_code == 200
+    assert offer.details.count() == 3
