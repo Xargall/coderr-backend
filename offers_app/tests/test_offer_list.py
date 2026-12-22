@@ -31,7 +31,8 @@ def test_list_is_paginated_with_computed_fields(business_client, offer):
 
 
 def test_filter_creator_id(customer_client, offer):
-    assert customer_client.get(URL, {"creator_id": offer.user_id}).data["count"] == 1
+    response = customer_client.get(URL, {"creator_id": offer.user_id})
+    assert response.data["count"] == 1
     assert customer_client.get(URL, {"creator_id": 9999}).data["count"] == 0
 
 
@@ -41,10 +42,13 @@ def test_filter_min_price(customer_client, offer):
 
 
 def test_filter_max_delivery_time(customer_client, offer):
-    assert customer_client.get(URL, {"max_delivery_time": 3}).data["count"] == 1
-    assert customer_client.get(URL, {"max_delivery_time": 2}).data["count"] == 0
+    response = customer_client.get(URL, {"max_delivery_time": 3})
+    assert response.data["count"] == 1
+    response = customer_client.get(URL, {"max_delivery_time": 2})
+    assert response.data["count"] == 0
 
 
 def test_search_in_title_and_description(customer_client, offer):
-    assert customer_client.get(URL, {"search": "comprehensive"}).data["count"] == 1
+    response = customer_client.get(URL, {"search": "comprehensive"})
+    assert response.data["count"] == 1
     assert customer_client.get(URL, {"search": "unknown"}).data["count"] == 0

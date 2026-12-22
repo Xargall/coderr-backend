@@ -18,7 +18,9 @@ class OfferDetailFormSet(BaseInlineFormSet):
             and not form.cleaned_data.get("DELETE")
         )
         if types != sorted(name for name, _ in OfferDetail.OFFER_TYPES):
-            raise ValidationError("One basic, standard and premium detail needed.")
+            raise ValidationError(
+                "One basic, standard and premium detail needed."
+            )
 
 
 class OfferDetailInline(admin.StackedInline):

@@ -22,16 +22,20 @@ class OrderListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         """Return orders where the user is customer or business."""
         user = self.request.user
-        return Order.objects.filter(Q(customer_user=user) | Q(business_user=user))
+        return Order.objects.filter(
+            Q(customer_user=user) | Q(business_user=user)
+        )
 
     def create(self, request, *args, **kwargs):
         """Create an order from an offer detail."""
         data = OrderCreateSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         queryset = OfferDetail.objects.select_related("offer")
-        detail = get_object_or_404(queryset, pk=data.validated_data["offer_detail_id"])
+        pk = data.validated_data["offer_detail_id"]
+        detail = get_object_or_404(queryset, pk=pk)
         order = Order.from_detail(detail, request.user)
-        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+        body = OrderSerializer(order).data
+        return Response(body, status=status.HTTP_201_CREATED)
 
 
 class OrderDetailView(generics.UpdateAPIView):
@@ -52,7 +56,9 @@ class OrderCountView(APIView):
 
     def get(self, request, business_user_id):
         """Return the order count for the configured status."""
-        business = get_object_or_404(User, pk=business_user_id, type="business")
+        business = get_object_or_404(
+            User, pk=business_user_id, type="business"
+        )
         count = Order.objects.filter(
             business_user=business, status=self.order_status
         ).count()

@@ -12,7 +12,8 @@ def test_anonymous_gets_401(client, offer):
 
 
 def test_other_business_gets_403(other_business_client, offer):
-    assert other_business_client.delete(f"/api/offers/{offer.id}/").status_code == 403
+    url = f"/api/offers/{offer.id}/"
+    assert other_business_client.delete(url).status_code == 403
 
 
 def test_unknown_offer_gets_404(business_client):

@@ -11,13 +11,18 @@ from reviews_app.models import Review
 @pytest.fixture
 def customer_user(db):
     return User.objects.create_user(
-        username="max", email="max@mail.de", password="pw12345", type="customer"
+        username="max",
+        email="max@mail.de",
+        password="pw12345",
+        type="customer",
     )
 
 
 @pytest.fixture
 def business_user(db):
-    return User.objects.create_user(username="biz", password="pw12345", type="business")
+    return User.objects.create_user(
+        username="biz", password="pw12345", type="business"
+    )
 
 
 def make_client(user):

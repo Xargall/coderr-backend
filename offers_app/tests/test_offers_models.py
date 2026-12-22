@@ -3,6 +3,5 @@ def test_offer_str(offer):
 
 
 def test_offer_detail_str(offer):
-    assert (
-        str(offer.details.get(offer_type="basic")) == "Graphic Design Package (basic)"
-    )
+    detail = offer.details.get(offer_type="basic")
+    assert str(detail) == "Graphic Design Package (basic)"

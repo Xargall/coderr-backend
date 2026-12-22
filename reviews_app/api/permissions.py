@@ -6,7 +6,9 @@ class IsCustomerOnCreate(BasePermission):
 
     def has_permission(self, request, view):
         """Check the user type for write requests."""
-        return request.method in SAFE_METHODS or request.user.type == "customer"
+        if request.method in SAFE_METHODS:
+            return True
+        return request.user.type == "customer"
 
 
 class IsReviewer(BasePermission):

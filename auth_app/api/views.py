@@ -26,7 +26,8 @@ class RegistrationView(APIView):
             "user_id": user.id,
         }
         return Response(data, status=status.HTTP_201_CREATED)
-    
+
+
 class LoginView(APIView):
     """Authenticate a user and return an auth token."""
 

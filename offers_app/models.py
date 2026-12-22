@@ -6,7 +6,9 @@ class Offer(models.Model):
     """Service offered by a business user."""
 
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="offers"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="offers",
     )
     title = models.CharField(max_length=255)
     image = models.FileField(upload_to="offers/", blank=True, null=True)
@@ -21,9 +23,15 @@ class Offer(models.Model):
 class OfferDetail(models.Model):
     """Pricing tier of an offer."""
 
-    OFFER_TYPES = [("basic", "Basic"), ("standard", "Standard"), ("premium", "Premium")]
+    OFFER_TYPES = [
+        ("basic", "Basic"),
+        ("standard", "Standard"),
+        ("premium", "Premium"),
+    ]
 
-    offer = models.ForeignKey(Offer, on_delete=models.CASCADE, related_name="details")
+    offer = models.ForeignKey(
+        Offer, on_delete=models.CASCADE, related_name="details"
+    )
     title = models.CharField(max_length=255)
     revisions = models.IntegerField()
     delivery_time_in_days = models.PositiveIntegerField()

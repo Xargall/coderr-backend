@@ -9,7 +9,10 @@ from auth_app.models import User
 @pytest.fixture
 def user():
     return User.objects.create_user(
-        username="max", email="max@mail.de", password="pw12345", type="business"
+        username="max",
+        email="max@mail.de",
+        password="pw12345",
+        type="business",
     )
 
 
@@ -32,7 +35,11 @@ def test_profile_get_success(auth_client, user):
 @pytest.mark.django_db
 def test_profile_get_empty_fields_are_strings(auth_client, user):
     data = auth_client.get(reverse("profile-detail", args=[user.id])).data
-    for field in ["first_name", "last_name", "location", "tel", "description", "working_hours"]:
+    fields = [
+        "first_name", "last_name", "location",
+        "tel", "description", "working_hours",
+    ]
+    for field in fields:
         assert data[field] == ""
 
 
@@ -44,4 +51,5 @@ def test_profile_get_unauthenticated(user):
 
 @pytest.mark.django_db
 def test_profile_get_not_found(auth_client):
-    assert auth_client.get(reverse("profile-detail", args=[9999])).status_code == 404
+    url = reverse("profile-detail", args=[9999])
+    assert auth_client.get(url).status_code == 404

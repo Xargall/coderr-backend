@@ -16,7 +16,9 @@ def test_customer_can_create_order(
 
 def test_anonymous_gets_401(client, offer_detail):
     response = client.post(
-        URL, {"offer_detail_id": offer_detail.id}, content_type="application/json"
+        URL,
+        {"offer_detail_id": offer_detail.id},
+        content_type="application/json",
     )
     assert response.status_code == 401
 
@@ -34,7 +36,8 @@ def test_missing_offer_detail_id_gets_400(customer_client):
 
 
 def test_unknown_offer_detail_gets_404(customer_client):
-    response = customer_client.post(URL, {"offer_detail_id": 9999}, format="json")
+    body = {"offer_detail_id": 9999}
+    response = customer_client.post(URL, body, format="json")
     assert response.status_code == 404
 
 

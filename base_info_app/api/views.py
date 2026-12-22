@@ -15,12 +15,14 @@ class BaseInfoView(APIView):
 
     def get(self, request):
         """Return review, rating, business and offer totals."""
-        average = Review.objects.aggregate(average=Avg("rating"))["average"] or 0.0
+        ratings = Review.objects.aggregate(average=Avg("rating"))
+        average = ratings["average"] or 0.0
+        businesses = User.objects.filter(type="business")
         return Response(
             {
                 "review_count": Review.objects.count(),
                 "average_rating": round(average, 1),
-                "business_profile_count": User.objects.filter(type="business").count(),
+                "business_profile_count": businesses.count(),
                 "offer_count": Offer.objects.count(),
             }
         )

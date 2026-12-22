@@ -10,7 +10,8 @@ def test_owner_can_update_offer_and_detail(business_client, offer):
     response = business_client.patch(patch_url(offer), body, format="json")
     assert response.status_code == 200
     assert response.data["title"] == "Updated Package"
-    basic = [d for d in response.data["details"] if d["offer_type"] == "basic"][0]
+    details = response.data["details"]
+    basic = [d for d in details if d["offer_type"] == "basic"][0]
     assert basic["price"] == 150
 
 
@@ -41,7 +42,8 @@ def test_other_business_gets_403(other_business_client, offer):
 
 
 def test_unknown_offer_gets_404(business_client):
-    response = business_client.patch("/api/offers/9999/", {"title": "x"}, format="json")
+    url = "/api/offers/9999/"
+    response = business_client.patch(url, {"title": "x"}, format="json")
     assert response.status_code == 404
 
 
@@ -59,6 +61,8 @@ def test_duplicate_offer_type_gets_400(business_client, offer):
 
 def test_multipart_patch_without_details(business_client, offer):
     body = {"title": "Image only"}
-    response = business_client.patch(patch_url(offer), body, format="multipart")
+    response = business_client.patch(
+        patch_url(offer), body, format="multipart"
+    )
     assert response.status_code == 200
     assert offer.details.count() == 3

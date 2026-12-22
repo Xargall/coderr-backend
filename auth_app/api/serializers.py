@@ -36,7 +36,8 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
         validated_data.pop("repeated_password")
         return User.objects.create_user(**validated_data)
-    
+
+
 class LoginSerializer(serializers.Serializer):
     """Validate login credentials and attach the user."""
 

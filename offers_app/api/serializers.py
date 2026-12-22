@@ -116,7 +116,9 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         """Require a unique offer_type for each detail."""
         types = [item.get("offer_type") for item in value]
         if None in types:
-            raise serializers.ValidationError("Each detail needs an offer_type.")
+            raise serializers.ValidationError(
+                "Each detail needs an offer_type."
+            )
         if len(types) != len(set(types)):
             raise serializers.ValidationError("Offer types must be unique.")
         return value
@@ -134,7 +136,9 @@ class OfferUpdateSerializer(serializers.ModelSerializer):
         """Update the detail matching the offer_type."""
         detail = offer.details.filter(offer_type=data["offer_type"]).first()
         if detail is None:
-            raise serializers.ValidationError({"details": "Unknown offer_type."})
+            raise serializers.ValidationError(
+                {"details": "Unknown offer_type."}
+            )
         for field, value in data.items():
             setattr(detail, field, value)
         detail.save()

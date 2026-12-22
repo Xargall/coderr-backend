@@ -16,9 +16,21 @@ USERS = [
     ("tom_berger", "customer", "Tom", "Berger"),
 ]
 OFFERS = [
-    ("lena_vogel", "Logo Design Package", "Brand identity from sketch to final files."),
-    ("sophie_braun", "Website Design", "Clean, responsive designs for your business."),
-    ("daniel_weber", "Backend API Development", "REST APIs with Django and tests."),
+    (
+        "lena_vogel",
+        "Logo Design Package",
+        "Brand identity from sketch to final files.",
+    ),
+    (
+        "sophie_braun",
+        "Website Design",
+        "Clean, responsive designs for your business.",
+    ),
+    (
+        "daniel_weber",
+        "Backend API Development",
+        "REST APIs with Django and tests.",
+    ),
 ]
 TIERS = [("basic", 100, 7, 1), ("standard", 200, 5, 3), ("premium", 500, 3, 5)]
 ORDERS = [
@@ -30,7 +42,8 @@ ORDERS = [
 REVIEWS = [
     ("anna_klein", "lena_vogel", 5, "Fantastic logo, fast delivery!"),
     ("tom_berger", "lena_vogel", 4, "Very professional and friendly."),
-    ("jonas_fischer", "sophie_braun", 5, "Great website, exactly what I wanted."),
+    ("jonas_fischer", "sophie_braun", 5,
+     "Great website, exactly what I wanted."),
     ("anna_klein", "daniel_weber", 4, "Clean code and good communication."),
     ("tom_berger", "sophie_braun", 3, "Good result, a bit slow."),
 ]
@@ -73,7 +86,9 @@ def create_offers(users):
     offers = []
     for factor, (owner, title, description) in enumerate(OFFERS, start=1):
         offer, created = Offer.objects.get_or_create(
-            user=users[owner], title=title, defaults={"description": description}
+            user=users[owner],
+            title=title,
+            defaults={"description": description},
         )
         if created:
             create_details(offer, factor)

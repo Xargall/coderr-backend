@@ -14,5 +14,9 @@ class CoderrUserAdmin(UserAdmin):
 
     list_display = ("username", "email", "type", "is_staff")
     list_filter = ("type", "is_staff", "is_active")
-    fieldsets = UserAdmin.fieldsets + (("Profile", {"fields": PROFILE_FIELDS}),)
-    add_fieldsets = UserAdmin.add_fieldsets + (("Profile", {"fields": ("type",)}),)
+    fieldsets = UserAdmin.fieldsets + (
+        ("Profile", {"fields": PROFILE_FIELDS}),
+    )
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("Profile", {"fields": ("type",)}),
+    )

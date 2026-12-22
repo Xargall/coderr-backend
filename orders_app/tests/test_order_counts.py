@@ -7,11 +7,11 @@ def test_order_count_counts_in_progress(customer_client, business_user, order):
 def test_completed_order_count(customer_client, business_user, order):
     order.status = "completed"
     order.save()
-    response = customer_client.get(f"/api/completed-order-count/{business_user.id}/")
+    url = f"/api/completed-order-count/{business_user.id}/"
+    response = customer_client.get(url)
     assert response.data == {"completed_order_count": 1}
-    assert customer_client.get(f"/api/order-count/{business_user.id}/").data == {
-        "order_count": 0
-    }
+    url = f"/api/order-count/{business_user.id}/"
+    assert customer_client.get(url).data == {"order_count": 0}
 
 
 def test_unknown_business_user_gets_404(customer_client):
@@ -19,12 +19,10 @@ def test_unknown_business_user_gets_404(customer_client):
 
 
 def test_customer_id_gets_404(customer_client, customer_user):
-    assert (
-        customer_client.get(f"/api/order-count/{customer_user.id}/").status_code == 404
-    )
+    url = f"/api/order-count/{customer_user.id}/"
+    assert customer_client.get(url).status_code == 404
 
 
 def test_anonymous_gets_401(client, business_user):
-    assert (
-        client.get(f"/api/completed-order-count/{business_user.id}/").status_code == 401
-    )
+    url = f"/api/completed-order-count/{business_user.id}/"
+    assert client.get(url).status_code == 401

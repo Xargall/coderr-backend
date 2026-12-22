@@ -16,14 +16,20 @@ def make_client(user):
 @pytest.fixture
 def user():
     return User.objects.create_user(
-        username="max", email="max@mail.de", password="pw12345", type="business"
+        username="max",
+        email="max@mail.de",
+        password="pw12345",
+        type="business",
     )
 
 
 @pytest.fixture
 def other():
     return User.objects.create_user(
-        username="jane", email="jane@mail.de", password="pw12345", type="customer"
+        username="jane",
+        email="jane@mail.de",
+        password="pw12345",
+        type="customer",
     )
 
 
@@ -41,20 +47,24 @@ def test_profile_patch_success(user):
 @pytest.mark.django_db
 def test_profile_patch_foreign_profile(user, other):
     url = reverse("profile-detail", args=[other.id])
-    response = make_client(user).patch(url, {"location": "Hack"}, format="json")
+    response = make_client(user).patch(
+        url, {"location": "Hack"}, format="json"
+    )
     assert response.status_code == 403
 
 
 @pytest.mark.django_db
 def test_profile_patch_unauthenticated(user):
     url = reverse("profile-detail", args=[user.id])
-    assert APIClient().patch(url, {"location": "X"}, format="json").status_code == 401
+    response = APIClient().patch(url, {"location": "X"}, format="json")
+    assert response.status_code == 401
 
 
 @pytest.mark.django_db
 def test_profile_patch_not_found(user):
     url = reverse("profile-detail", args=[9999])
     assert make_client(user).patch(url, {}, format="json").status_code == 404
+
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("email", ["jane@mail.de", "JANE@mail.de"])

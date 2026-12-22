@@ -8,8 +8,12 @@ from auth_app.models import User
 
 @pytest.fixture
 def users():
-    business = User.objects.create_user(username="biz", password="pw12345", type="business")
-    customer = User.objects.create_user(username="cust", password="pw12345", type="customer")
+    business = User.objects.create_user(
+        username="biz", password="pw12345", type="business"
+    )
+    customer = User.objects.create_user(
+        username="cust", password="pw12345", type="customer"
+    )
     return business, customer
 
 

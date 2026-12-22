@@ -22,7 +22,9 @@ class ReviewSerializer(serializers.ModelSerializer):
     def validate_business_user(self, user):
         """Require the target to be a business user."""
         if user.type != "business":
-            raise serializers.ValidationError("Only business users can be reviewed.")
+            raise serializers.ValidationError(
+                "Only business users can be reviewed."
+            )
         return user
 
     def validate(self, attrs):
@@ -47,7 +49,9 @@ class ReviewUpdateSerializer(ReviewSerializer):
     """Update a review, the business user is fixed."""
 
     class Meta(ReviewSerializer.Meta):
-        read_only_fields = ["business_user", "reviewer", "created_at", "updated_at"]
+        read_only_fields = [
+            "business_user", "reviewer", "created_at", "updated_at",
+        ]
 
     def validate(self, attrs):
         """Skip the duplicate check on updates."""
