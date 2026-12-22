@@ -55,3 +55,21 @@ def test_profile_patch_unauthenticated(user):
 def test_profile_patch_not_found(user):
     url = reverse("profile-detail", args=[9999])
     assert make_client(user).patch(url, {}, format="json").status_code == 404
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("email", ["jane@mail.de", "JANE@mail.de"])
+def test_profile_patch_taken_email(user, other, email):
+    url = reverse("profile-detail", args=[user.id])
+    response = make_client(user).patch(url, {"email": email}, format="json")
+    assert response.status_code == 400
+    assert "email" in response.data
+    user.refresh_from_db()
+    assert user.email == "max@mail.de"
+
+
+@pytest.mark.django_db
+def test_profile_patch_own_email(user):
+    url = reverse("profile-detail", args=[user.id])
+    data = {"email": "max@mail.de"}
+    response = make_client(user).patch(url, data, format="json")
+    assert response.status_code == 200
