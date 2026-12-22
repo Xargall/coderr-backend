@@ -1,7 +1,10 @@
 from django.db.models import Min
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import (
+    IsAuthenticated,
+    IsAuthenticatedOrReadOnly,
+)
 
 from offers_app.models import Offer, OfferDetail
 
@@ -32,7 +35,7 @@ def annotated_offers():
 class OffersView(generics.ListCreateAPIView):
     """List offers or create a new one."""
 
-    permission_classes = [IsAuthenticated, IsBusinessOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly, IsBusinessOrReadOnly]
     pagination_class = OfferPagination
     filter_backends = [
         DjangoFilterBackend,

@@ -8,7 +8,8 @@ class IsBusinessOrReadOnly(BasePermission):
         """Check the user type for write requests."""
         if request.method in SAFE_METHODS:
             return True
-        return request.user.type == "business"
+        user = request.user
+        return user.is_authenticated and user.type == "business"
 
 
 class IsOfferOwnerOrReadOnly(BasePermission):

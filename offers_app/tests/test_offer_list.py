@@ -1,8 +1,21 @@
+from django.contrib.auth.models import AnonymousUser
+from rest_framework.test import APIRequestFactory
+
+from offers_app.api.permissions import IsBusinessOrReadOnly
+
 URL = "/api/offers/"
 
 
-def test_anonymous_gets_401(client):
-    assert client.get(URL).status_code == 401
+def test_anonymous_can_list_offers(client, offer):
+    response = client.get(URL)
+    assert response.status_code == 200
+    assert response.json()["count"] == 1
+
+
+def test_permission_rejects_anonymous_write():
+    request = APIRequestFactory().post(URL)
+    request.user = AnonymousUser()
+    assert not IsBusinessOrReadOnly().has_permission(request, None)
 
 
 def test_list_is_paginated_with_computed_fields(business_client, offer):

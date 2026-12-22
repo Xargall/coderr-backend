@@ -157,7 +157,7 @@ All paths start with `/api/`. "Authenticated" means a valid token is required.
 | PATCH         | `profile/{id}/`               | own profile            |
 | GET           | `profiles/business/`          | authenticated          |
 | GET           | `profiles/customer/`          | authenticated          |
-| GET           | `offers/`                     | authenticated          |
+| GET           | `offers/`                     | public                 |
 | POST          | `offers/`                     | business               |
 | GET           | `offers/{id}/`                | authenticated          |
 | PATCH, DELETE | `offers/{id}/`                | creator                |
