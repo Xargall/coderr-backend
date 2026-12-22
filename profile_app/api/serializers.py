@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from auth_app.models import User
+from .validators import validate_image
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -16,6 +17,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "type", "email", "created_at",
         ]
         read_only_fields = ["username", "type", "created_at"]
+        extra_kwargs = {"file": {"validators": [validate_image]}}
 
     def validate_email(self, value):
         """Ensure no other user has this email."""
